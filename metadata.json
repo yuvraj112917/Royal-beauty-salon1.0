@@ -1,0 +1,6 @@
+{
+  "name": "Royal Beauty Salon",
+  "description": "Minimalist luxury hair, skin, bridal, and nail atelier with online appointment booking and verified client photo reviews.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

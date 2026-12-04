@@ -1,0 +1,332 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A confirmed or cancelled salon appointment reservation containing client contact details and scheduling metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the client who created the reservation.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Human-readable reservation reference code.",
+          "minLength": 8,
+          "maxLength": 16,
+          "pattern": "^RBS-[0-9]{4}$"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Identifier of the booked salon treatment.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Display name of the booked treatment.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Salon discipline category.",
+          "enum": [
+            "Hair Atelier",
+            "Skin & Facial",
+            "Bridal & Makeup",
+            "Nails & Rituals"
+          ]
+        },
+        "price": {
+          "type": "number",
+          "description": "Studio fee in USD."
+        },
+        "durationMin": {
+          "type": "integer",
+          "description": "Estimated treatment duration in minutes."
+        },
+        "specialistId": {
+          "type": "string",
+          "description": "Identifier of the assigned specialist.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "specialistName": {
+          "type": "string",
+          "description": "Full name of the assigned specialist.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "dateISO": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Formatted date label for display.",
+          "minLength": 4,
+          "maxLength": 60
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Arrival time slot in HH:MM 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Guest full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Guest contact email address.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "clientPhone": {
+          "type": "string",
+          "description": "Guest contact phone number.",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional consultation notes.",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Approval lifecycle status of the reservation.",
+          "enum": [
+            "pending",
+            "approved",
+            "declined",
+            "cancelled"
+          ]
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Corresponding availability lock document ID.",
+          "minLength": 10,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "reference",
+        "serviceId",
+        "serviceName",
+        "category",
+        "price",
+        "durationMin",
+        "specialistId",
+        "specialistName",
+        "dateISO",
+        "dateLabel",
+        "timeSlot",
+        "clientName",
+        "clientEmail",
+        "clientPhone",
+        "status",
+        "slotId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Non-PII specialist time-slot lock preventing double booking while keeping guest contact details private.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "description": "ID of the linked booking document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reservation owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "specialistId": {
+          "type": "string",
+          "description": "Identifier of the reserved specialist.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateISO": {
+          "type": "string",
+          "description": "Reserved date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Reserved time slot in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "isBooked": {
+          "type": "boolean",
+          "description": "Whether the slot is actively reserved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "bookingId",
+        "userId",
+        "specialistId",
+        "dateISO",
+        "timeSlot",
+        "isBooked",
+        "createdAt"
+      ]
+    },
+    "ClientReview": {
+      "title": "ClientReview",
+      "description": "Verified salon client review with optional compressed result photograph.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the review author.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "author": {
+          "type": "string",
+          "description": "Public display name of the reviewer.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Name of the reviewed treatment.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Salon discipline category.",
+          "enum": [
+            "Hair Atelier",
+            "Skin & Facial",
+            "Bridal & Makeup",
+            "Nails & Rituals"
+          ]
+        },
+        "stylistName": {
+          "type": "string",
+          "description": "Specialist who performed the service.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Month and year label of the visit.",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "comment": {
+          "type": "string",
+          "description": "Client testimonial text.",
+          "minLength": 12,
+          "maxLength": 1000
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional compressed data URL or asset path of the client result photo.",
+          "minLength": 10,
+          "maxLength": 450000
+        },
+        "photoAlt": {
+          "type": "string",
+          "description": "Accessible alt text for the review photo.",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Whether the review was submitted by an authenticated verified client."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "authorId",
+        "author",
+        "serviceName",
+        "category",
+        "stylistName",
+        "rating",
+        "dateLabel",
+        "comment",
+        "verified",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "Private client appointment reservations containing PII, strictly scoped to the owning user."
+    },
+    "/bookedSlots/{slotId}": {
+      "schema": {
+        "$ref": "#/entities/BookedSlot"
+      },
+      "description": "Publicly readable non-PII slot availability locks atomically paired with bookings."
+    },
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/ClientReview"
+      },
+      "description": "Verified salon client reviews and optional result photography."
+    }
+  }
+}

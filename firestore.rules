@@ -1,0 +1,252 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        isEmailVerified() &&
+        request.auth.token.email == 'yuvrajmaurya1129@gmail.com';
+    }
+
+    function isValidCategory(category) {
+      return category in ['Hair Atelier', 'Skin & Facial', 'Bridal & Makeup', 'Nails & Rituals'];
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'userId',
+        'reference',
+        'serviceId',
+        'serviceName',
+        'category',
+        'price',
+        'durationMin',
+        'specialistId',
+        'specialistName',
+        'dateISO',
+        'dateLabel',
+        'timeSlot',
+        'clientName',
+        'clientEmail',
+        'clientPhone',
+        'status',
+        'slotId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'reference',
+        'serviceId',
+        'serviceName',
+        'category',
+        'price',
+        'durationMin',
+        'specialistId',
+        'specialistName',
+        'dateISO',
+        'dateLabel',
+        'timeSlot',
+        'clientName',
+        'clientEmail',
+        'clientPhone',
+        'notes',
+        'status',
+        'slotId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.reference is string && data.reference.size() >= 8 && data.reference.size() <= 16 && data.reference.matches('^RBS-[0-9]{4}$') &&
+      data.serviceId is string && data.serviceId.size() >= 2 && data.serviceId.size() <= 64 && data.serviceId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.serviceName is string && data.serviceName.size() >= 2 && data.serviceName.size() <= 120 &&
+      isValidCategory(data.category) &&
+      data.price is number && data.price >= 1 && data.price <= 5000 &&
+      data.durationMin is int && data.durationMin >= 15 && data.durationMin <= 480 &&
+      data.specialistId is string && data.specialistId.size() >= 2 && data.specialistId.size() <= 64 && data.specialistId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.specialistName is string && data.specialistName.size() >= 2 && data.specialistName.size() <= 80 &&
+      data.dateISO is string && data.dateISO.size() == 10 && data.dateISO.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.dateLabel is string && data.dateLabel.size() >= 4 && data.dateLabel.size() <= 60 &&
+      data.timeSlot is string && data.timeSlot.size() == 5 && data.timeSlot.matches('^[0-9]{2}:[0-9]{2}$') &&
+      data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 100 &&
+      data.clientEmail is string && data.clientEmail.size() >= 5 && data.clientEmail.size() <= 160 &&
+      data.clientPhone is string && data.clientPhone.size() >= 7 && data.clientPhone.size() <= 30 &&
+      data.status in ['pending', 'approved', 'declined', 'cancelled'] &&
+      data.slotId is string && data.slotId.size() >= 10 && data.slotId.size() <= 128 && data.slotId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+    }
+
+    function isValidBookedSlot(data) {
+      return data.keys().hasAll([
+        'bookingId',
+        'userId',
+        'specialistId',
+        'dateISO',
+        'timeSlot',
+        'isBooked',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bookingId',
+        'userId',
+        'specialistId',
+        'dateISO',
+        'timeSlot',
+        'isBooked',
+        'createdAt'
+      ]) &&
+      data.bookingId is string && data.bookingId.size() >= 1 && data.bookingId.size() <= 128 && data.bookingId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+      data.specialistId is string && data.specialistId.size() >= 2 && data.specialistId.size() <= 64 && data.specialistId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.dateISO is string && data.dateISO.size() == 10 && data.dateISO.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.timeSlot is string && data.timeSlot.size() == 5 && data.timeSlot.matches('^[0-9]{2}:[0-9]{2}$') &&
+      data.isBooked is bool && data.isBooked == true &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'authorId',
+        'author',
+        'serviceName',
+        'category',
+        'stylistName',
+        'rating',
+        'dateLabel',
+        'comment',
+        'verified',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'authorId',
+        'author',
+        'serviceName',
+        'category',
+        'stylistName',
+        'rating',
+        'dateLabel',
+        'comment',
+        'photoUrl',
+        'photoAlt',
+        'verified',
+        'createdAt'
+      ]) &&
+      data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId == request.auth.uid &&
+      data.author is string && data.author.size() >= 2 && data.author.size() <= 80 &&
+      data.serviceName is string && data.serviceName.size() >= 2 && data.serviceName.size() <= 120 &&
+      isValidCategory(data.category) &&
+      data.stylistName is string && data.stylistName.size() >= 2 && data.stylistName.size() <= 80 &&
+      data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+      data.dateLabel is string && data.dateLabel.size() >= 4 && data.dateLabel.size() <= 40 &&
+      data.comment is string && data.comment.size() >= 12 && data.comment.size() <= 1000 &&
+      data.verified is bool &&
+      data.createdAt is timestamp &&
+      (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() >= 10 && data.photoUrl.size() <= 450000)) &&
+      (!('photoAlt' in data) || (data.photoAlt is string && data.photoAlt.size() >= 2 && data.photoAlt.size() <= 200));
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId)) &&
+        getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId)).data.bookingId == bookingId;
+
+      allow update: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid &&
+            (existing().status == 'pending' || existing().status == 'approved') &&
+            incoming().status == 'cancelled'
+          )
+        );
+
+      allow delete: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(bookingId) &&
+        (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /bookedSlots/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.isBooked == true;
+
+      allow create: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(slotId) &&
+        isValidBookedSlot(incoming()) &&
+        slotId == (incoming().specialistId + '_' + incoming().dateISO + '_' + incoming().timeSlot.replace(':', '')) &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)) &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.userId == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(slotId) &&
+        (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if resource.data.verified == true;
+
+      allow create: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().verified == true &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() &&
+        isEmailVerified() &&
+        isValidId(reviewId) &&
+        (existing().authorId == request.auth.uid || isAdmin());
+    }
+  }
+}
